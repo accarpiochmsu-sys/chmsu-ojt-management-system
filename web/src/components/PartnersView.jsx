@@ -5,12 +5,19 @@ import { StatusBadge } from './SharedUI';
 
 const MOA_STATUSES = ['Active MOA', 'For Renewal', 'Pending Review'];
 
-export default function PartnersView({ activeRole, partners, onAddPartner, onUpdateMoaStatus }) {
-  const canManagePartners = activeRole === 'coordinator' || activeRole === 'admin';
+export default function PartnersView({
+  activeRole,
+  currentPartnerId = 'P-001',
+  partners,
+  onAddPartner,
+  onUpdateMoaStatus,
+}) {
+  const canManagePartners = activeRole === 'instructor';
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [programFilter, setProgramFilter] = useState('All');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [createdPartnerNotice, setCreatedPartnerNotice] = useState(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -18,6 +25,7 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
     city: 'Bacolod City',
     contactPerson: '',
     contactEmail: '',
+    password: '',
     moaStatus: 'Active MOA',
     moaExpiry: '2028-05-30',
     totalSlots: 4,
@@ -39,9 +47,9 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
       return matchesSearch && matchesStatus && matchesProgram;
     })
     .sort((a, b) => {
-      if (activeRole === 'partner') {
-        if (a.id === 'P-001') return -1;
-        if (b.id === 'P-001') return 1;
+      if (activeRole === 'hte') {
+        if (a.id === currentPartnerId) return -1;
+        if (b.id === currentPartnerId) return 1;
       }
       return 0;
     });
@@ -59,13 +67,22 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!form.name.trim()) return;
+    const slug = form.name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 18);
+    const assignedEmail = form.contactEmail.trim() || `hr@${slug || 'partner'}.ph`;
+    const assignedPassword = form.password.trim() || 'chmsu123';
+
     onAddPartner({
       id: `P-${String(partners.length + 1).padStart(3, '0')}`,
       name: form.name.trim(),
       industry: form.industry.trim() || 'Technology & Services',
       city: form.city.trim() || 'Bacolod City',
       contactPerson: form.contactPerson.trim() || 'HR Supervisor',
-      contactEmail: form.contactEmail.trim() || 'hr@partner.ph',
+      contactEmail: assignedEmail,
+      password: assignedPassword,
       moaStatus: form.moaStatus,
       moaExpiry: form.moaExpiry,
       totalSlots: Number(form.totalSlots) || 2,
@@ -77,6 +94,11 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
         .filter(Boolean),
       campusPreference: form.campusPreference,
     });
+    setCreatedPartnerNotice({
+      name: form.name.trim(),
+      email: assignedEmail,
+      password: assignedPassword,
+    });
     setShowAddModal(false);
     setForm({
       name: '',
@@ -84,6 +106,7 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
       city: 'Bacolod City',
       contactPerson: '',
       contactEmail: '',
+      password: '',
       moaStatus: 'Active MOA',
       moaExpiry: '2028-05-30',
       totalSlots: 4,
@@ -99,14 +122,14 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
         <div>
           <h2 className="text-lg font-bold text-slate-900">
             {activeRole === 'student'
-              ? 'Accredited Industry Partner Directory'
-              : activeRole === 'partner'
-              ? 'Company Slots & MOA Status'
-              : 'Industry Partner & MOA Registry'}
+              ? 'Accredited Host Training Establishments (HTE)'
+              : activeRole === 'hte'
+              ? 'HTE Slots & MOA Status'
+              : 'Host Training Establishments (HTE) & MOA Registry'}
           </h2>
           <p className="text-xs text-slate-600">
-            Track accredited CHMSU industry partners, MOA expiration dates, program alignment, and
-            open internship slots.
+            Track accredited CHMSU Host Training Establishments, MOA expiration dates, program
+            alignment, and open training slots.
           </p>
         </div>
         {canManagePartners && (
@@ -114,10 +137,34 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
             onClick={() => setShowAddModal(true)}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-chmsu-green-800 text-white text-xs font-semibold hover:bg-chmsu-green-900 shadow-sm self-start"
           >
-            <Plus className="w-4 h-4" /> Add Industry Partner
+            <Plus className="w-4 h-4" /> Add HTE Partner
           </button>
         )}
       </div>
+
+      {createdPartnerNotice && canManagePartners && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start justify-between gap-3 text-xs text-emerald-900">
+          <div>
+            <p className="font-bold">
+              HTE Account Created for {createdPartnerNotice.name}
+            </p>
+            <p className="mt-0.5 text-emerald-800">
+              Login Email:{' '}
+              <span className="font-mono font-semibold">{createdPartnerNotice.email}</span> •
+              Password:{' '}
+              <span className="font-mono font-semibold">{createdPartnerNotice.password}</span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCreatedPartnerNotice(null)}
+            className="p-1 text-emerald-700 hover:text-emerald-900 shrink-0"
+            aria-label="Dismiss notice"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       <div className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
@@ -176,9 +223,9 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
                       </h3>
                       <p className="text-xs text-slate-500">
                         {partner.industry}
-                        {activeRole === 'partner' && partner.id === 'P-001' && (
+                        {activeRole === 'hte' && partner.id === currentPartnerId && (
                           <span className="ml-1.5 text-[10px] font-bold text-chmsu-green-800">
-                            (Your Organization)
+                            (Your HTE Profile)
                           </span>
                         )}
                       </p>
@@ -310,7 +357,9 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Contact Supervisor</label>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Contact Supervisor
+                  </label>
                   <input
                     value={form.contactPerson}
                     onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
@@ -319,15 +368,34 @@ export default function PartnersView({ activeRole, partners, onAddPartner, onUpd
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Supervisor Email</label>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    HTE Login Email *
+                  </label>
                   <input
                     type="email"
+                    required
                     value={form.contactEmail}
                     onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
                     placeholder="hr@company.ph"
                     className="w-full px-3 py-2 text-base sm:text-xs border border-slate-300 rounded-lg"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Initial Account Password
+                </label>
+                <input
+                  type="text"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Leave blank to use default: chmsu123"
+                  className="w-full px-3 py-2 text-base sm:text-xs border border-slate-300 rounded-lg"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  The HTE supervisor will sign in with the HTE Login Email and this password.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

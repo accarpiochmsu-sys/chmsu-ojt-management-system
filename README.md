@@ -4,25 +4,21 @@ A centralized, mobile-responsive internship and industry-linkage management port
 
 ## Features & Stakeholder Portals
 
-The system provides **4 dedicated, non-overlapping role portals**:
+The system provides **3 dedicated, non-overlapping role portals**:
 
-1. **OJT Coordinator / Admin**
-   - Industry partner & MOA registry (status tracking, expiration dates, slot capacities)
-   - Student applications & automated **Smart Student–Industry Matching**
+1. **OJT Instructors (Academic Instructors / Coordinators)**
+   - Host Training Establishment (HTE) & MOA registry (status tracking, expiration dates, slot capacities)
+   - Trainee applications, pre-deployment checklist verification, and automated **Smart Trainee–HTE Matching**
    - Printable official **CHMSU Endorsement Letters**
-   - CSV bulk import/export for data migration, configurable program OJT hours, and printable CHMSU executive reports
-2. **Student Intern**
+   - 486-hour monitoring, evaluation grade review, CSV bulk import/export, configurable program OJT hours, and printable CHMSU executive reports
+2. **OJT Students (Trainees)**
    - Personal OJT dashboard & 486-hour progress tracker
    - Pre-deployment requirement checklist (*Resume/CV, Parent's Consent & Waiver, Medical Certificate*)
-   - Recommended industry partner matches & endorsement letter viewer
+   - Recommended HTE matches & endorsement letter viewer
    - Weekly DTR & accomplishment log submission
-   - Final supervisor evaluation & transmuted grade view
-3. **Faculty Supervisor**
-   - Advisee pre-deployment checklist verification
-   - Live progress monitoring & at-risk trainee alerts
-   - Weekly accomplishment journal & industry grade review
-4. **Industry Partner**
-   - Acceptance & deployment of endorsed CHMSU interns (`Accept & Deploy`)
+   - Final HTE evaluation & transmuted grade view
+3. **Host Training Establishments (HTE)**
+   - Acceptance & deployment of endorsed CHMSU trainees (`Accept & Deploy`)
    - On-site DTR hour verification & approval
    - 5-criterion digital performance evaluation rubric with auto-transmuted grades and curriculum alignment feedback
 
@@ -77,7 +73,6 @@ The system provides **4 dedicated, non-overlapping role portals**:
 
 | Role | Email / Student ID | Password |
 | :--- | :--- | :--- |
-| **OJT Coordinator / Admin** | `coordinator@chmsu.edu.ph` *(or `admin@chmsu.edu.ph`)* | `chmsu123` |
-| **Student Intern** | `accarpio.chmsu@gmail.com` *(or `2023-0142`)* | `chmsu123` |
-| **Faculty Supervisor** | `faculty@chmsu.edu.ph` | `chmsu123` |
-| **Industry Partner** | `hr@negrostech.ph` | `chmsu123` |
+| **OJT Instructor (Coordinator)** | `instructor@chmsu.edu.ph` *(or `coordinator@chmsu.edu.ph`)* | `chmsu123` |
+| **OJT Student (Trainee)** | `accarpio.chmsu@gmail.com` *(or `2023-0142`)* | `chmsu123` |
+| **Host Training Establishment (HTE)** | `hte@negrostech.ph` *(or `hr@negrostech.ph`)* | `chmsu123` |

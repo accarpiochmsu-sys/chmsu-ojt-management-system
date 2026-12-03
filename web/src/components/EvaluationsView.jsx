@@ -18,29 +18,26 @@ const DEFAULT_SCORES = {
 export default function EvaluationsView({
   activeRole,
   currentStudentId,
+  currentPartnerId = 'P-001',
   students,
   partners,
   evaluations,
   onSubmitEvaluation,
 }) {
-  const canGrade = activeRole === 'partner';
+  const canGrade = activeRole === 'hte';
+  const currentPartner = partners.find((p) => p.id === currentPartnerId);
 
   const eligibleInterns = students.filter((s) => {
     const deployedOrDone = s.status === 'Deployed / Ongoing' || s.status === 'Completed';
     if (!deployedOrDone) return false;
-    if (activeRole === 'partner') return s.partnerId === 'P-001';
-    if (activeRole === 'faculty') return s.facultyAdviser === 'Engr. Maria Elena Santos';
+    if (activeRole === 'hte') return s.partnerId === currentPartnerId;
     if (activeRole === 'student') return s.id === currentStudentId;
     return true;
   });
 
   const visibleEvaluations = evaluations.filter((ev) => {
     if (activeRole === 'student') return ev.studentId === currentStudentId;
-    if (activeRole === 'partner') return ev.partnerId === 'P-001';
-    if (activeRole === 'faculty') {
-      const st = students.find((s) => s.id === ev.studentId);
-      return st?.facultyAdviser === 'Engr. Maria Elena Santos';
-    }
+    if (activeRole === 'hte') return ev.partnerId === currentPartnerId;
     return true;
   });
 
@@ -48,7 +45,9 @@ export default function EvaluationsView({
     eligibleInterns.find((s) => s.evaluationStatus !== 'Completed') || eligibleInterns[0];
 
   const [studentId, setStudentId] = useState(firstPending?.id || '');
-  const [evaluatorName, setEvaluatorName] = useState('Engr. Marco Villanueva');
+  const [evaluatorName, setEvaluatorName] = useState(
+    currentPartner?.contactPerson || 'HTE Training Supervisor'
+  );
   const [scores, setScores] = useState(DEFAULT_SCORES);
   const [performanceFeedback, setPerformanceFeedback] = useState('');
   const [curriculumFeedback, setCurriculumFeedback] = useState('');
@@ -102,14 +101,14 @@ export default function EvaluationsView({
         <h2 className="text-lg font-bold text-slate-900">
           {activeRole === 'student'
             ? 'My Internship Performance Evaluation'
-            : activeRole === 'faculty'
-            ? 'Supervised Intern Evaluations'
-            : 'Digital Performance Evaluation & Industry Feedback'}
+            : activeRole === 'hte'
+            ? 'Evaluate Hosted OJT Trainees'
+            : 'Trainee Performance Evaluations & HTE Feedback'}
         </h2>
         <p className="text-xs text-slate-600">
           {activeRole === 'student'
-            ? 'View your industry supervisor evaluation ratings and feedback upon completion.'
-            : 'Standardized CHMSU OJT evaluation rubric auto-computing weighted ratings and capturing industry feedback.'}
+            ? 'View your HTE supervisor evaluation ratings and feedback upon completion.'
+            : 'Standardized CHMSU OJT evaluation rubric auto-computing weighted ratings and capturing HTE feedback.'}
         </p>
       </div>
 

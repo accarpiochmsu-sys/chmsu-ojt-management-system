@@ -17,6 +17,7 @@ import { ProgressBar, StatusBadge } from './SharedUI';
 export default function DashboardView({
   activeRole,
   currentStudentId,
+  currentPartnerId = 'P-001',
   students,
   partners,
   evaluations,
@@ -46,7 +47,7 @@ export default function DashboardView({
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-chmsu-gold-400 text-xs font-semibold mb-2">
                 <GraduationCap className="w-3.5 h-3.5" />
-                Student Intern Portal • {config.academicYear}
+                OJT Student (Trainee) Portal • {config.academicYear}
               </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                 Welcome, {myStudent.name} ({myStudent.studentNo})
@@ -210,133 +211,9 @@ export default function DashboardView({
     );
   }
 
-  // 2. FACULTY SUPERVISOR DASHBOARD
-  if (activeRole === 'faculty') {
-    const advisees = students.filter((s) => s.facultyAdviser === 'Engr. Maria Elena Santos');
-    const adviseeIds = new Set(advisees.map((s) => s.id));
-    const adviseeDeployed = advisees.filter(
-      (s) => s.status === 'Deployed / Ongoing' || s.status === 'Completed'
-    );
-    const pendingAdviseeLogs = logs.filter(
-      (l) => adviseeIds.has(l.studentId) && l.status === 'Pending Verification'
-    );
-    const atRiskAdvisees = adviseeDeployed.filter((s) => {
-      const pct = s.requiredHours > 0 ? (s.hoursCompleted / s.requiredHours) * 100 : 0;
-      return s.status === 'Deployed / Ongoing' && pct < config.atRiskThresholdPct;
-    });
-
-    return (
-      <div className="space-y-6">
-        <div className="bg-gradient-to-r from-chmsu-green-900 via-chmsu-green-800 to-chmsu-green-700 text-white rounded-2xl p-6 shadow-md">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-chmsu-gold-400 text-xs font-semibold mb-2">
-                <GraduationCap className="w-3.5 h-3.5" />
-                Faculty Supervisor Portal • College of Computer Studies
-              </div>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                Engr. Maria Elena Santos — Intern Supervision
-              </h2>
-              <p className="text-sm text-emerald-100 mt-1">
-                Monitor your assigned BSIS trainees, verify weekly accomplishment logs, and review
-                industry evaluations.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5 shrink-0">
-              <button
-                onClick={() => onNavigate('students')}
-                className="px-4 py-2 rounded-xl bg-chmsu-gold-500 text-slate-900 text-xs font-bold hover:bg-chmsu-gold-400 transition shadow"
-              >
-                Verify Advisee Docs
-              </button>
-              <button
-                onClick={() => onNavigate('monitoring')}
-                className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition border border-white/20"
-              >
-                Monitor Advisee Progress
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Supervised Interns</span>
-              <Users className="w-4 h-4 text-chmsu-green-700" />
-            </div>
-            <p className="text-2xl font-bold text-slate-900 mt-2">{advisees.length}</p>
-            <p className="text-xs text-slate-500 mt-1">Assigned BSIS advisees</p>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Deployed Trainees</span>
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
-            </div>
-            <p className="text-2xl font-bold text-slate-900 mt-2">{adviseeDeployed.length}</p>
-            <p className="text-xs text-slate-500 mt-1">Active on partner sites</p>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">Pending DTR Reviews</span>
-              <ClipboardCheck className="w-4 h-4 text-amber-600" />
-            </div>
-            <p className="text-2xl font-bold text-slate-900 mt-2">{pendingAdviseeLogs.length}</p>
-            <p className="text-xs text-amber-700 mt-1">Logs awaiting verification</p>
-          </div>
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">At-Risk Trainees</span>
-              <AlertTriangle className="w-4 h-4 text-rose-600" />
-            </div>
-            <p className="text-2xl font-bold text-slate-900 mt-2">{atRiskAdvisees.length}</p>
-            <p className="text-xs text-slate-500 mt-1">Below {config.atRiskThresholdPct}% pace</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900">Supervised Advisee Progress</h3>
-            <button
-              onClick={() => onNavigate('students')}
-              className="text-xs font-semibold text-chmsu-green-800 hover:underline"
-            >
-              Open Advisee Roster →
-            </button>
-          </div>
-          <div className="space-y-3">
-            {advisees.map((st) => {
-              const partner = partners.find((p) => p.id === st.partnerId);
-              return (
-                <div
-                  key={st.id}
-                  className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-bold text-slate-900">{st.name}</p>
-                      <StatusBadge status={st.status} />
-                    </div>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {st.studentNo} • {st.program} •{' '}
-                      {partner ? partner.name : 'Pending Partner Assignment'}
-                    </p>
-                  </div>
-                  <div className="w-full md:w-64">
-                    <ProgressBar value={st.hoursCompleted} max={st.requiredHours} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // 3. INDUSTRY PARTNER DASHBOARD
-  if (activeRole === 'partner') {
-    const myPartner = partners.find((p) => p.id === 'P-001') || partners[0];
+  // 2. HOST TRAINING ESTABLISHMENT (HTE) DASHBOARD
+  if (activeRole === 'hte') {
+    const myPartner = partners.find((p) => p.id === currentPartnerId) || partners[0];
     const hostedInterns = students.filter((s) => s.partnerId === myPartner?.id);
     const hostedIds = new Set(hostedInterns.map((s) => s.id));
     const pendingCompanyLogs = logs.filter(
@@ -351,7 +228,7 @@ export default function DashboardView({
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-chmsu-gold-400 text-xs font-semibold mb-2">
                 <Building2 className="w-3.5 h-3.5" />
-                Industry Partner Portal • {myPartner?.city}
+                Host Training Establishment (HTE) Portal • {myPartner?.city}
               </div>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">{myPartner?.name}</h2>
               <p className="text-sm text-emerald-100 mt-1">
@@ -364,13 +241,13 @@ export default function DashboardView({
                 onClick={() => onNavigate('monitoring')}
                 className="px-4 py-2 rounded-xl bg-chmsu-gold-500 text-slate-900 text-xs font-bold hover:bg-chmsu-gold-400 transition shadow"
               >
-                Approve Intern DTRs
+                Approve Trainee DTRs
               </button>
               <button
                 onClick={() => onNavigate('evaluations')}
                 className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition border border-white/20"
               >
-                Evaluate Interns
+                Evaluate Trainees
               </button>
             </div>
           </div>
@@ -385,7 +262,7 @@ export default function DashboardView({
             <p className="text-xs text-slate-500 mt-1.5">Expires {myPartner?.moaExpiry}</p>
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-            <span className="text-xs font-medium text-slate-500">Internship Slots</span>
+            <span className="text-xs font-medium text-slate-500">Training Slots</span>
             <p className="text-2xl font-bold text-slate-900 mt-2">{openSlots} Open</p>
             <p className="text-xs text-slate-500 mt-1">
               {myPartner?.filledSlots} of {myPartner?.totalSlots} filled
@@ -394,7 +271,7 @@ export default function DashboardView({
           <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
             <span className="text-xs font-medium text-slate-500">Hosted & Endorsed</span>
             <p className="text-2xl font-bold text-slate-900 mt-2">{hostedInterns.length}</p>
-            <p className="text-xs text-slate-500 mt-1">CHMSU interns assigned</p>
+            <p className="text-xs text-slate-500 mt-1">CHMSU trainees assigned</p>
           </div>
           <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
             <span className="text-xs font-medium text-slate-500">Pending DTR Sign-Offs</span>
@@ -405,12 +282,12 @@ export default function DashboardView({
 
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900">CHMSU Interns Assigned to Your Company</h3>
+            <h3 className="text-sm font-bold text-slate-900">CHMSU Trainees Assigned to Your Establishment</h3>
             <button
               onClick={() => onNavigate('students')}
               className="text-xs font-semibold text-chmsu-green-800 hover:underline"
             >
-              Manage Interns →
+              Manage Trainees →
             </button>
           </div>
           {hostedInterns.length === 0 ? (

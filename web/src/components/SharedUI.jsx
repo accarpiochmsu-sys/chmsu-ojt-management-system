@@ -55,7 +55,7 @@ export function ProgressBar({ value, max, colorClass = 'bg-chmsu-green-700', sho
   );
 }
 
-export function EndorsementModal({ student, partner, academicYear, onClose }) {
+export function EndorsementModal({ student, partner, academicYear, signatories, onClose }) {
   if (!student) return null;
 
   const today = new Date().toLocaleDateString('en-PH', {
@@ -162,9 +162,11 @@ export function EndorsementModal({ student, partner, academicYear, onClose }) {
             <div>
               <p className="text-xs text-slate-500 mb-6">Prepared & Endorsed by:</p>
               <p className="font-bold text-slate-900 border-t border-slate-400 pt-1 inline-block">
-                JOSE LEO G. REDOBLO, PhD
+                {signatories?.endorsedByName || 'CHMSU OJT Coordinator'}
               </p>
-              <p className="text-xs text-slate-600">OJT Coordinator / Adviser</p>
+              <p className="text-xs text-slate-600">
+                {signatories?.endorsedByTitle || 'Office of On-the-Job Training • CHMSU'}
+              </p>
             </div>
             <div>
               <p className="text-xs text-slate-500 mb-6">Concurred (Industry Supervisor):</p>

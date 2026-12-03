@@ -6,64 +6,114 @@ export const CAMPUSES = [
 ];
 
 export const PROGRAMS = [
-  { code: 'BSIS', name: 'BS in Information Systems', defaultHours: 486 },
-  { code: 'BSIT', name: 'BS in Information Technology', defaultHours: 486 },
-  { code: 'BSA', name: 'BS in Accountancy', defaultHours: 400 },
-  { code: 'BSIndTech', name: 'BS in Industrial Technology', defaultHours: 540 },
-  { code: 'BSCE', name: 'BS in Civil Engineering', defaultHours: 486 },
+  { code: 'BSIS', name: 'BS in Information Systems', defaultHours: 600 },
+  { code: 'BSIT', name: 'BS in Information Technology', defaultHours: 600 },
+  { code: 'BSA', name: 'BS in Accountancy', defaultHours: 600 },
+  { code: 'BSIndTech', name: 'BS in Industrial Technology', defaultHours: 600 },
+  { code: 'BSCE', name: 'BS in Civil Engineering', defaultHours: 600 },
 ];
 
 export const ROLES = [
   {
-    id: 'coordinator',
-    label: 'OJT Coordinator / Admin',
-    user: 'Prof. Jose Leo G. Redoblo, PhD',
-    office: 'CHMSU OJT Office (Talisay Main)',
-    email: 'coordinator@chmsu.edu.ph',
+    id: 'instructor',
+    label: 'OJT Instructor (Coordinator)',
+    user: 'OJT Coordinator',
+    office: 'CHMSU OJT Office',
+    email: 'instructor@chmsu.edu.ph',
     password: 'chmsu123',
     summary:
-      'Manage industry partner MOAs, run smart matching & endorsement letters, configure university OJT rules, and generate official reports.',
+      'Manage Host Training Establishments (HTEs) & MOAs, verify trainee pre- & post-OJT requirements, review trainee company choices & endorsement letters, monitor 600-hr progress, and generate CHMSU reports.',
   },
   {
     id: 'student',
-    label: 'Student Intern',
+    label: 'OJT Student (Trainee)',
     user: 'Arabelle C. Carpio',
     office: 'BSIS — Talisay (Main) Campus',
     email: 'accarpio.chmsu@gmail.com',
     password: 'chmsu123',
     summary:
-      'Submit pre-deployment requirements, check partner matches, log weekly DTR hours, and view your final evaluation.',
+      'Choose your OJT company (HTE), track pre- and post-OJT requirements, log weekly DTR hours toward 600 hours, and view your final evaluation.',
   },
   {
-    id: 'faculty',
-    label: 'Faculty Supervisor',
-    user: 'Engr. Maria Elena Santos',
-    office: 'College of Computer Studies — Faculty Adviser',
-    email: 'faculty@chmsu.edu.ph',
-    password: 'chmsu123',
-    summary:
-      'Verify advisee pre-deployment checklists, monitor weekly accomplishment journals & at-risk hours, and review industry evaluation grades.',
-  },
-  {
-    id: 'partner',
-    label: 'Industry Partner',
+    id: 'hte',
+    label: 'Host Training Establishment (HTE)',
     user: 'Negros Tech Solutions Inc.',
-    office: 'M. Villanueva — HR & Training Supervisor',
-    email: 'hr@negrostech.ph',
+    office: 'M. Villanueva — HTE Training Supervisor',
+    email: 'hte@negrostech.ph',
     password: 'chmsu123',
     summary:
-      'Accept endorsed CHMSU interns, verify and approve on-site DTR hours, and submit digital evaluation rubrics.',
+      'Accept endorsed CHMSU trainees, verify and approve on-site DTR hours, and submit digital evaluation rubrics.',
   },
 ];
 
 export const DOC_CHECKLIST_ITEMS = [
-  { key: 'resume', label: 'Resume / CV' },
-  { key: 'waiver', label: "Parent's Consent & Waiver" },
-  { key: 'medical', label: 'Medical Certificate' },
-  { key: 'endorsement', label: 'Endorsement Letter' },
-  { key: 'moa', label: 'MOA Verification' },
-  { key: 'acceptance', label: 'Acceptance Letter' },
+  { key: 'internshipAgreement', label: 'Internship Agreement' },
+  { key: 'parentalConsent', label: 'Parental Consent' },
+  { key: 'pledgeOfConduct', label: 'Pledge of Conduct' },
+  { key: 'application', label: 'Application' },
+  { key: 'enrollmentForm', label: 'Enrollment Form' },
+  { key: 'moa', label: 'Memorandum of Agreement' },
+  { key: 'trainingPlan', label: 'Training Plan' },
+  { key: 'medicalCertificate', label: 'Medical Certificate' },
+  { key: 'resume', label: 'Resume' },
+  { key: 'endorsementLetter', label: 'Endorsement Letter' },
 ];
+
+export const POST_CHECKLIST_ITEMS = [
+  { key: 'certificateOfCompletion', label: 'Certificate of Completion' },
+  { key: 'verifiedDtr', label: 'Verified Daily Time Record (DTR) & Weekly Report' },
+  { key: 'hteEvaluation', label: 'HTE Performance Evaluation' },
+  { key: 'narrativeReport', label: 'OJT Narrative Report / Portfolio' },
+  { key: 'exitClearance', label: 'Trainee Feedback & Exit Clearance' },
+];
+
+export function createPreChecklist(fillValue = false) {
+  return DOC_CHECKLIST_ITEMS.reduce((acc, item) => {
+    acc[item.key] = fillValue;
+    return acc;
+  }, {});
+}
+
+export function createPostChecklist(fillValue = false) {
+  return POST_CHECKLIST_ITEMS.reduce((acc, item) => {
+    acc[item.key] = fillValue;
+    return acc;
+  }, {});
+}
+
+export function normalizePreChecklist(raw) {
+  const base = createPreChecklist(false);
+  if (!raw || typeof raw !== 'object') return base;
+  // Support direct 10-key records and migrate legacy 6-key records seamlessly
+  const hasNewKeys = DOC_CHECKLIST_ITEMS.some((item) => item.key in raw);
+  if (hasNewKeys) {
+    for (const item of DOC_CHECKLIST_ITEMS) {
+      base[item.key] = Boolean(raw[item.key]);
+    }
+    return base;
+  }
+  const allLegacyComplete =
+    raw.resume && raw.waiver && raw.medical && raw.endorsement && raw.moa && raw.acceptance;
+  if (allLegacyComplete) return createPreChecklist(true);
+  return {
+    ...base,
+    resume: Boolean(raw.resume),
+    parentalConsent: Boolean(raw.waiver),
+    medicalCertificate: Boolean(raw.medical),
+    endorsementLetter: Boolean(raw.endorsement),
+    moa: Boolean(raw.moa),
+    application: Boolean(raw.resume),
+  };
+}
+
+export function normalizePostChecklist(raw) {
+  const base = createPostChecklist(false);
+  if (!raw || typeof raw !== 'object') return base;
+  for (const item of POST_CHECKLIST_ITEMS) {
+    base[item.key] = Boolean(raw[item.key]);
+  }
+  return base;
+}
 
 export const EVALUATION_CRITERIA = [
   {
@@ -108,24 +158,24 @@ export const OJT_PROCESS_STAGES = [
   },
   {
     step: 2,
-    title: 'Application (Pre-Deployment Checklist)',
+    title: 'Application (Pre- & Post-OJT Requirements)',
     tab: 'students',
-    manualPain: 'Students submit paper folders (Resume, Waiver, Medical, Endorsement) verified manually.',
-    systemSolution: 'Digital 6-point checklist tracking verified requirements before student deployment.',
+    manualPain: 'Students submit paper folders of 10 pre-deployment and post-OJT forms verified manually.',
+    systemSolution: 'Digital 10-point Pre-Deployment & 5-point Post-OJT checklist tracking compliance before and after deployment.',
   },
   {
     step: 3,
-    title: 'Placement (Smart Matching & Endorsement)',
+    title: 'Placement (Company Selection & Endorsement)',
     tab: 'students',
-    manualPain: 'Manual company searching and word-processed endorsement letters cause delays.',
-    systemSolution: 'Automated skill/program/location matching score + one-click printable CHMSU Endorsement Letter.',
+    manualPain: 'Manual company requests and word-processed endorsement letters cause delays.',
+    systemSolution: 'Trainees select or propose their OJT company + one-click printable CHMSU Endorsement Letter.',
   },
   {
     step: 4,
-    title: 'Monitoring (486-Hour DTR & Weekly Logs)',
+    title: 'Monitoring (600-Hour DTR & Weekly Logs)',
     tab: 'monitoring',
     manualPain: 'Paper DTRs and end-of-semester journals hide falling-behind interns until too late.',
-    systemSolution: 'Live 486-hour progress bars with supervisor verification and at-risk intern alerts.',
+    systemSolution: 'Live 600-hour progress bars with supervisor verification and at-risk intern alerts.',
   },
   {
     step: 5,
@@ -240,18 +290,12 @@ export const INITIAL_STUDENTS = [
     email: 'accarpio.chmsu@gmail.com',
     preferredCity: 'Talisay City',
     skills: ['System Analysis', 'Database Management', 'React/Web Dev', 'UI/UX'],
-    checklist: {
-      resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: true,
-      moa: true,
-      acceptance: true,
-    },
+    checklist: createPreChecklist(true),
+    postChecklist: createPostChecklist(false),
     status: 'Deployed / Ongoing',
     partnerId: 'P-001',
     hoursCompleted: 342,
-    requiredHours: 486,
+    requiredHours: 600,
     evaluationStatus: 'Pending',
     facultyAdviser: 'Engr. Maria Elena Santos',
   },
@@ -266,17 +310,19 @@ export const INITIAL_STUDENTS = [
     preferredCity: 'Bacolod City',
     skills: ['React/Web Dev', 'Database Management', 'Technical Support'],
     checklist: {
+      ...createPreChecklist(false),
+      application: true,
+      enrollmentForm: true,
+      parentalConsent: true,
+      medicalCertificate: true,
       resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: false,
       moa: true,
-      acceptance: false,
     },
+    postChecklist: createPostChecklist(false),
     status: 'Ready for Matching',
     partnerId: null,
     hoursCompleted: 0,
-    requiredHours: 486,
+    requiredHours: 600,
     evaluationStatus: 'Not Ready',
     facultyAdviser: 'Engr. Maria Elena Santos',
   },
@@ -290,18 +336,15 @@ export const INITIAL_STUDENTS = [
     email: 'kmlopez.chmsu@gmail.com',
     preferredCity: 'Bacolod City',
     skills: ['Network Admin', 'Technical Support', 'Database Management'],
-    checklist: {
-      resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: true,
-      moa: true,
-      acceptance: true,
+    checklist: createPreChecklist(true),
+    postChecklist: {
+      ...createPostChecklist(false),
+      hteEvaluation: true,
     },
     status: 'Deployed / Ongoing',
     partnerId: 'P-002',
     hoursCompleted: 410,
-    requiredHours: 486,
+    requiredHours: 600,
     evaluationStatus: 'Completed',
     facultyAdviser: 'Prof. Ramonito Cruz',
   },
@@ -315,18 +358,12 @@ export const INITIAL_STUDENTS = [
     email: 'cjreyes.chmsu@gmail.com',
     preferredCity: 'Bacolod City',
     skills: ['Financial Auditing', 'Excel/Reporting', 'ERP Support'],
-    checklist: {
-      resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: true,
-      moa: true,
-      acceptance: true,
-    },
+    checklist: createPreChecklist(true),
+    postChecklist: createPostChecklist(true),
     status: 'Completed',
     partnerId: 'P-005',
-    hoursCompleted: 400,
-    requiredHours: 400,
+    hoursCompleted: 600,
+    requiredHours: 600,
     evaluationStatus: 'Completed',
     facultyAdviser: 'Prof. Lourdes Magbanua, CPA',
   },
@@ -341,17 +378,15 @@ export const INITIAL_STUDENTS = [
     preferredCity: 'Talisay City',
     skills: ['System Analysis', 'Data Analytics', 'Excel/Reporting', 'Database Management'],
     checklist: {
-      resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: true,
-      moa: true,
-      acceptance: false,
+      ...createPreChecklist(true),
+      trainingPlan: false,
+      internshipAgreement: false,
     },
+    postChecklist: createPostChecklist(false),
     status: 'Endorsed',
     partnerId: 'P-003',
     hoursCompleted: 0,
-    requiredHours: 486,
+    requiredHours: 600,
     evaluationStatus: 'Not Ready',
     facultyAdviser: 'Engr. Maria Elena Santos',
   },
@@ -365,18 +400,12 @@ export const INITIAL_STUDENTS = [
     email: 'mabautista.chmsu@gmail.com',
     preferredCity: 'Bacolod City',
     skills: ['Hardware Troubleshooting', 'Preventive Maintenance', 'Safety Compliance'],
-    checklist: {
-      resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: true,
-      moa: true,
-      acceptance: true,
-    },
+    checklist: createPreChecklist(true),
+    postChecklist: createPostChecklist(false),
     status: 'Deployed / Ongoing',
     partnerId: 'P-004',
     hoursCompleted: 148,
-    requiredHours: 540,
+    requiredHours: 600,
     evaluationStatus: 'Pending',
     facultyAdviser: 'Engr. Roberto Villanueva',
   },
@@ -391,17 +420,15 @@ export const INITIAL_STUDENTS = [
     preferredCity: 'Bacolod City',
     skills: ['UI/UX', 'React/Web Dev', 'System Analysis'],
     checklist: {
+      ...createPreChecklist(false),
       resume: true,
-      waiver: false,
-      medical: true,
-      endorsement: false,
-      moa: false,
-      acceptance: false,
+      medicalCertificate: true,
     },
+    postChecklist: createPostChecklist(false),
     status: 'Pending Documents',
     partnerId: null,
     hoursCompleted: 0,
-    requiredHours: 486,
+    requiredHours: 600,
     evaluationStatus: 'Not Ready',
     facultyAdviser: 'Prof. Ramonito Cruz',
   },
@@ -416,17 +443,18 @@ export const INITIAL_STUDENTS = [
     preferredCity: 'Talisay City',
     skills: ['CAD/Site Ops', 'Safety Compliance', 'Project Scheduling'],
     checklist: {
+      ...createPreChecklist(false),
+      application: true,
+      enrollmentForm: true,
+      parentalConsent: true,
+      medicalCertificate: true,
       resume: true,
-      waiver: true,
-      medical: true,
-      endorsement: false,
-      moa: false,
-      acceptance: false,
     },
+    postChecklist: createPostChecklist(false),
     status: 'Ready for Matching',
     partnerId: null,
     hoursCompleted: 0,
-    requiredHours: 486,
+    requiredHours: 600,
     evaluationStatus: 'Not Ready',
     facultyAdviser: 'Engr. Danilo Navarro',
   },
@@ -515,55 +543,105 @@ export const INITIAL_EVALUATIONS = [
 ];
 
 export const INITIAL_NOTIFICATIONS = [
+  // OJT Instructor (Coordinator) Notifications
   {
-    id: 'N-1',
-    title: 'Weekly OJT Log Submitted',
-    detail: 'Arabelle C. Carpio submitted Week 10 DTR (38 hrs) awaiting verification.',
-    time: '15 mins ago',
-    unread: true,
-  },
-  {
-    id: 'N-2',
+    id: 'N-INST-1',
+    targetRole: 'instructor',
+    targetTab: 'partners',
     title: 'MOA Expiring Soon',
     detail: 'Panay-Negros Telecom Corp. MOA expires on Dec 31, 2026 (For Renewal).',
     time: '2 hours ago',
     unread: true,
   },
   {
-    id: 'N-3',
-    title: 'At-Risk Hours Alert',
-    detail: 'Mark Anthony Bautista is at 27% completion (148/540 hrs) — schedule adviser check-in.',
+    id: 'N-INST-2',
+    targetRole: 'instructor',
+    targetTab: 'monitoring',
+    title: 'At-Risk Trainee Pace',
+    detail: 'Mark Anthony Bautista is at 27% completion (148/540 hrs) — check in advised.',
     time: 'Yesterday',
+    unread: true,
+  },
+  {
+    id: 'N-INST-3',
+    targetRole: 'instructor',
+    targetTab: 'students',
+    title: 'Trainees Ready for HTE Matching',
+    detail: '2 applicants have verified documents awaiting HTE matching.',
+    time: '2 days ago',
     unread: false,
+  },
+
+  // OJT Student (Trainee) Notifications
+  {
+    id: 'N-STU-1',
+    targetRole: 'student',
+    studentId: 'S-2023-001',
+    targetTab: 'monitoring',
+    title: 'Week 9 DTR Approved (+40 hrs)',
+    detail: 'Negros Tech Solutions Inc. verified your Week 9 log (342/600 hrs completed).',
+    time: '1 day ago',
+    unread: true,
+  },
+  {
+    id: 'N-STU-2',
+    targetRole: 'student',
+    studentId: 'S-2023-001',
+    targetTab: 'students',
+    title: 'Pre-Deployment Checklist Verified',
+    detail: 'All 6 OJT requirements are verified and your Endorsement Letter is available.',
+    time: '1 week ago',
+    unread: false,
+  },
+
+  // Host Training Establishment (HTE) Notifications
+  {
+    id: 'N-HTE-1',
+    targetRole: 'hte',
+    partnerId: 'P-001',
+    targetTab: 'monitoring',
+    title: 'Trainee DTR Awaiting Approval',
+    detail: 'Arabelle C. Carpio submitted Week 10 DTR (38 hrs) for on-site verification.',
+    time: '15 mins ago',
+    unread: true,
+  },
+  {
+    id: 'N-HTE-2',
+    targetRole: 'hte',
+    partnerId: 'P-001',
+    targetTab: 'evaluations',
+    title: 'Pending Trainee Evaluation',
+    detail: 'Arabelle C. Carpio is at 70% completion; evaluation rubric is ready when hours finish.',
+    time: '3 hours ago',
+    unread: true,
   },
 ];
 
 export const INITIAL_CONFIG = {
   academicYear: 'AY 2026–2027, 2nd Semester',
   programHours: {
-    BSIS: 486,
-    BSIT: 486,
-    BSA: 400,
-    BSIndTech: 540,
-    BSCE: 486,
+    BSIS: 600,
+    BSIT: 600,
+    BSA: 600,
+    BSIndTech: 600,
+    BSCE: 600,
   },
   matchingWeights: {
     program: 45,
     skills: 40,
     location: 15,
   },
-  mandatoryDocs: {
-    resume: true,
-    waiver: true,
-    medical: true,
-    endorsement: true,
-    moa: true,
-    acceptance: true,
-  },
+  mandatoryDocs: createPreChecklist(true),
   notifications: {
     onLogSubmit: true,
     onMoaExpiring: true,
     onEvaluationSubmit: true,
+  },
+  signatories: {
+    preparedByName: 'CHMSU OJT Office',
+    preparedByTitle: 'OJT Instructor / Coordinator',
+    endorsedByName: 'CHMSU OJT Coordinator',
+    endorsedByTitle: 'Office of On-the-Job Training • CHMSU',
   },
   atRiskThresholdPct: 40,
 };
@@ -574,6 +652,12 @@ export function computeChecklistSummary(checklist, mandatoryDocs) {
   );
   const total = activeKeys.length || DOC_CHECKLIST_ITEMS.length;
   const completed = activeKeys.filter((key) => Boolean(checklist?.[key])).length;
+  return { completed, total, isComplete: completed === total };
+}
+
+export function computePostChecklistSummary(postChecklist) {
+  const total = POST_CHECKLIST_ITEMS.length;
+  const completed = POST_CHECKLIST_ITEMS.filter((item) => Boolean(postChecklist?.[item.key])).length;
   return { completed, total, isComplete: completed === total };
 }
 

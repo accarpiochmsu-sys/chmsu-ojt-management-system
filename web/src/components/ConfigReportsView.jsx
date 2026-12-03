@@ -9,7 +9,13 @@ import {
   Sliders,
   Upload,
 } from 'lucide-react';
-import { CAMPUSES, DOC_CHECKLIST_ITEMS, PROGRAMS } from '../data/chmsuData';
+import {
+  CAMPUSES,
+  DOC_CHECKLIST_ITEMS,
+  PROGRAMS,
+  createPostChecklist,
+  createPreChecklist,
+} from '../data/chmsuData';
 
 const SAMPLE_CSV_BATCH = `name,studentNo,campus,program,skills,preferredCity
 Marianne Joyce Villanueva,2023-0901,Talisay (Main) Campus,BSIS,System Analysis;Database Management;UI/UX,Talisay City
@@ -73,18 +79,12 @@ export default function ConfigReportsView({
           .split(';')
           .map((s) => s.trim())
           .filter(Boolean),
-        checklist: {
-          resume: true,
-          waiver: true,
-          medical: false,
-          endorsement: false,
-          moa: false,
-          acceptance: false,
-        },
+        checklist: createPreChecklist(false),
+        postChecklist: createPostChecklist(false),
         status: 'Pending Documents',
         partnerId: null,
         hoursCompleted: 0,
-        requiredHours: config.programHours[programCode] || 486,
+        requiredHours: config.programHours[programCode] || 600,
         evaluationStatus: 'Not Ready',
         facultyAdviser: 'Engr. Maria Elena Santos',
       });
@@ -404,6 +404,91 @@ export default function ConfigReportsView({
               })}
             </div>
           </div>
+          <div className="pt-3 border-t border-slate-100 space-y-2.5">
+            <span className="font-semibold text-slate-700 block">
+              Official Signatories (Endorsement Letter & Executive Report)
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Submitted / Prepared By (Name)
+                </label>
+                <input
+                  value={config.signatories?.preparedByName ?? 'CHMSU OJT Office'}
+                  onChange={(e) =>
+                    onUpdateConfig({
+                      ...config,
+                      signatories: {
+                        ...(config.signatories || {}),
+                        preparedByName: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Enter full name"
+                  className="w-full px-3 py-1.5 text-base sm:text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Submitted / Prepared By (Title)
+                </label>
+                <input
+                  value={config.signatories?.preparedByTitle ?? 'OJT Instructor / Coordinator'}
+                  onChange={(e) =>
+                    onUpdateConfig({
+                      ...config,
+                      signatories: {
+                        ...(config.signatories || {}),
+                        preparedByTitle: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Enter role or title"
+                  className="w-full px-3 py-1.5 text-base sm:text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Approved & Endorsed By (Name)
+                </label>
+                <input
+                  value={config.signatories?.endorsedByName ?? 'CHMSU OJT Coordinator'}
+                  onChange={(e) =>
+                    onUpdateConfig({
+                      ...config,
+                      signatories: {
+                        ...(config.signatories || {}),
+                        endorsedByName: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Enter coordinator / dean name"
+                  className="w-full px-3 py-1.5 text-base sm:text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-500 mb-1">
+                  Approved & Endorsed By (Title)
+                </label>
+                <input
+                  value={
+                    config.signatories?.endorsedByTitle ?? 'Office of On-the-Job Training • CHMSU'
+                  }
+                  onChange={(e) =>
+                    onUpdateConfig({
+                      ...config,
+                      signatories: {
+                        ...(config.signatories || {}),
+                        endorsedByTitle: e.target.value,
+                      },
+                    })
+                  }
+                  placeholder="Enter title or office"
+                  className="w-full px-3 py-1.5 text-base sm:text-xs border border-slate-300 rounded-lg"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -494,15 +579,23 @@ export default function ConfigReportsView({
             <p className="text-slate-500 uppercase tracking-wider font-semibold mb-8">
               SUBMITTED BY:
             </p>
-            <p className="font-bold text-slate-900">ARABELLE C. CARPIO</p>
-            <p className="text-slate-600">Principal Investigator / BSIS Proponent</p>
+            <p className="font-bold text-slate-900">
+              {config.signatories?.preparedByName || 'CHMSU OJT Office'}
+            </p>
+            <p className="text-slate-600">
+              {config.signatories?.preparedByTitle || 'OJT Instructor / Coordinator'}
+            </p>
           </div>
           <div>
             <p className="text-slate-500 uppercase tracking-wider font-semibold mb-8">
               APPROVED AND ENDORSED BY:
             </p>
-            <p className="font-bold text-slate-900">JOSE LEO G. REDOBLO, PhD</p>
-            <p className="text-slate-600">Adviser/Professor • Carlos Hilado Memorial State University</p>
+            <p className="font-bold text-slate-900">
+              {config.signatories?.endorsedByName || 'CHMSU OJT Coordinator'}
+            </p>
+            <p className="text-slate-600">
+              {config.signatories?.endorsedByTitle || 'Office of On-the-Job Training • CHMSU'}
+            </p>
           </div>
         </div>
       </div>
